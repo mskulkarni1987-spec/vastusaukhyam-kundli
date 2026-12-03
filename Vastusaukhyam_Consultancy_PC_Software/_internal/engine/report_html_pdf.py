@@ -84,8 +84,8 @@ def get_image_base64(fname: str) -> str:
     return ""
 
 def _page_wrapper(page_num: int, meta: dict, brand: dict, title_en: str, title_hi: str, inner_html: str, lang: str = "en") -> str:
-    """Wrap content in a standard A4 Vastusaukhyam Consultancy bordered page with header & footer."""
-    brand_kendra_mr = "वास्तु सौख्यम् कन्सलटन्सी"
+    """Wrap content in a standard A4 bordered page with dynamic branding header & footer."""
+    brand_kendra_mr = brand.get("kendra_name") or brand.get("name_en") or "वास्तु सौख्यम् कन्सलटन्सी"
     astro_name = brand.get("astrologer_name") or "डॉ. महेश (काका) कुलकर्णी (MA.BEd.)"
     if astro_name in ("Hrmmn", "Harman", "Vedic Astrologer", "Mayur Mandhare (BE.E&TC)", "डॉ. महेशकुमार सुमंत कुलकर्णी (MA.BEd)", "डॉ. महेशकुमार सुमंत कुलकर्णी (MA.BEd.)"):
         astro_name = "डॉ. महेश (काका) कुलकर्णी (MA.BEd.)"
@@ -127,7 +127,7 @@ def _page_wrapper(page_num: int, meta: dict, brand: dict, title_en: str, title_h
       <div class="page-header" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#FFFFFF; border-bottom:1.5px solid #991B1B; padding:3px 6px 5px 6px; margin-bottom:6px; color:#7F1D1D;">
         <div style="flex:0 0 auto; display:flex; align-items:center;">{logo_img_tag}</div>
         <div style="flex:1; text-align:center; line-height:1.25;">
-          <div style="font-size:16px; font-weight:900; color:#7F1D1D; font-family:'Noto Sans Devanagari', sans-serif; letter-spacing:0.4px;">वास्तुसौख्यम् कन्सलटन्सी</div>
+          <div style="font-size:16px; font-weight:900; color:#7F1D1D; font-family:'Noto Sans Devanagari', sans-serif; letter-spacing:0.4px;">{brand_kendra_mr}</div>
           <div style="font-size:9px; font-weight:700; color:#374151;">वास्तुशास्त्र, अंकशास्त्र, व आध्यात्मिक ज्योतिष सल्ला केंद्र &nbsp;|&nbsp; जातक: <strong style="color:#7F1D1D;">{meta["name"]}</strong></div>
           <div style="font-size:9px; font-weight:700; color:#1F2937;">सल्लागार: <span style="color:#7F1D1D;">{astro_name}</span> &nbsp;|&nbsp; 📞 फोन: {astro_phone}</div>
         </div>
@@ -141,7 +141,7 @@ def _page_wrapper(page_num: int, meta: dict, brand: dict, title_en: str, title_h
       </div>
       <div class="page-footer" style="border-top:1px solid #991B1B; background:#FFFFFF; padding:4px 6px 2px 6px; margin-top:5px; font-size:8.8px; color:#374151; line-height:1.35;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-          <span><strong style="color:#7F1D1D;">वास्तुसौख्यम् कन्सलटन्सी</strong> &nbsp;&bull;&nbsp; <strong style="color:#7F1D1D;">{astro_name}</strong> — {astro_desig}</span>
+          <span><strong style="color:#7F1D1D;">{brand_kendra_mr}</strong> &nbsp;&bull;&nbsp; <strong style="color:#7F1D1D;">{astro_name}</strong> — {astro_desig}</span>
           <span style="font-weight:700; color:#7F1D1D; font-size:8.6px;">{footer_print}</span>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:8.4px; color:#4B5563; border-top:0.5px dashed #CBD5E1; padding-top:2px;">
