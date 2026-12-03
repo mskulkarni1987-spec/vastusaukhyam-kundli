@@ -6848,7 +6848,7 @@ def index_ui():
           return `
             <label style="display:flex; align-items:flex-start; gap:6px; font-size:11.5px; color:#374151; cursor:pointer; padding:2px 0;">
               <input type="checkbox" class="modal-topic-cb" data-section="${sec.id}" data-pages="${t.pages.join(',')}" ${isChecked ? 'checked' : ''} onchange="onModalTopicToggle(this)" style="margin-top:2px; accent-color:#7C2D12;"/>
-              <span>${t.label} <span style="color:#9A3412; font-size:10.5px;">(पृ. ${t.pages.join(',')})</span></span>
+              <span>${t.title || t.label || t.pageStr || ('पृष्ठ ' + t.pages.join(','))} <span style="color:#9A3412; font-size:10.5px;">(पृ. ${t.pages.join(',')})</span></span>
             </label>
           `;
         }).join('');
