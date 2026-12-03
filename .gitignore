@@ -1,0 +1,33 @@
+# Python & PyInstaller artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.dll
+*.pyd
+*.exe
+*.zip
+*.log
+*.ico
+*.bat
+
+# Bundled site-packages inside _internal
+Vastusaukhyam_Consultancy_PC_Software/_internal/*.dist-info/
+Vastusaukhyam_Consultancy_PC_Software/_internal/clr_loader/
+Vastusaukhyam_Consultancy_PC_Software/_internal/cryptography/
+Vastusaukhyam_Consultancy_PC_Software/_internal/fontTools/
+Vastusaukhyam_Consultancy_PC_Software/_internal/httptools/
+Vastusaukhyam_Consultancy_PC_Software/_internal/markupsafe/
+Vastusaukhyam_Consultancy_PC_Software/_internal/PIL/
+Vastusaukhyam_Consultancy_PC_Software/_internal/pydantic_core/
+Vastusaukhyam_Consultancy_PC_Software/_internal/pymupdf/
+Vastusaukhyam_Consultancy_PC_Software/_internal/pythonnet/
+Vastusaukhyam_Consultancy_PC_Software/_internal/tzdata/
+Vastusaukhyam_Consultancy_PC_Software/_internal/websockets/
+Vastusaukhyam_Consultancy_PC_Software/_internal/webview/
+Vastusaukhyam_Consultancy_PC_Software/_internal/yaml/
+
+# Generated PDFs & local user databases
+Vastusaukhyam_Consultancy_PC_Software/_internal/reports/
+*.sqlite
+*.sqlite3
+!Vastusaukhyam_Consultancy_PC_Software/_internal/data/world_cities.db
