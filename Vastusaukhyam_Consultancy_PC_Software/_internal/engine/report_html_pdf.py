@@ -425,6 +425,10 @@ def build_full_56_page_html(data: dict, lang: str = "mr", package: str = "maha",
                 <td class="lbl">{T("Name", "नाम")}</td><td class="val"><strong>{meta["name"]}</strong></td>
                 <td class="lbl">{T("Gender", "लिंग")}</td><td class="val">{L(meta["sex"], meta["sex_hi"])}</td>
               </tr>
+              {(f'<tr><td class="lbl">{T("Father Name", "वडिलांचे नाव")}</td><td class="val">{meta.get("father_name") or "-"}</td><td class="lbl">{T("Mother Name", "आईचे नाव")}</td><td class="val">{meta.get("mother_name") or "-"}</td></tr>' if (meta.get("father_name") or meta.get("mother_name")) else '')}
+              <tr>
+                <td class="lbl">{T("Name Starting Letter", "राशी/नक्षत्रानुसार नावाचे आद्याक्षर")}</td><td class="val" colspan="3"><strong style="color:#7F1D1D; font-size:12px;">{avk.get("namakshar_hi", "-")} ({avk.get("namakshar_en", "-")})</strong> &nbsp;&bull;&nbsp; <span style="font-size:10px; color:#574032;">नक्षत्र ४ चरण अक्षरे: {avk.get("nakshatra_all_letters_hi", "-")}</span></td>
+              </tr>
               <tr>
                 <td class="lbl">{T("Date of Birth", "जन्म तिथि")}</td><td class="val">{meta["dob_str"]} ({L(meta["day_en"], meta["day_hi"])})</td>
                 <td class="lbl">{T("Time of Birth", "जन्म समय")}</td><td class="val">{meta["tob_str"]} (IST)</td>
@@ -596,6 +600,7 @@ def build_full_56_page_html(data: dict, lang: str = "mr", package: str = "maha",
           <tr><td>{T("Rasi", "राशि")}</td><td>{L(meta["rasi_en"], meta["rasi_hi"])}</td></tr>
           <tr><td>{T("Rasi Lord", "राशि स्वामी")}</td><td>{L(meta["rasi_lord_en"], meta["rasi_lord_hi"])}</td></tr>
           <tr><td>{T("Nakshatra-Pada", "नक्षत्र - चरण")}</td><td>{L(meta["nakshatra_pada_en"], meta["nakshatra_pada_hi"])}</td></tr>
+          <tr style="background:#FEF3C7;"><td><strong>{T("Name Starting Letter (Namakshar)", "नावाचे आद्याक्षर (राशी/नक्षत्रानुसार)")}</strong></td><td><strong style="color:#7F1D1D; font-size:11px;">{avk.get("namakshar_hi", "-")} ({avk.get("namakshar_en", "-")})</strong> <span style="font-size:8.8px; color:#574032;">[{avk.get("nakshatra_all_letters_hi", "-")}]</span></td></tr>
           <tr><td>{T("Nakshatra Lord", "नक्षत्र स्वामी")}</td><td>{L(meta["nakshatra_lord_en"], meta["nakshatra_lord_hi"])}</td></tr>
           <tr><td>{T("Julian Day", "जूलियन दिन")}</td><td>{meta["julian_day"]}</td></tr>
           <tr><td>{T("SunSign (Indian)", "सूर्य राशि (भारतीय)")}</td><td>{L(meta["sunsign_indian_en"], meta["sunsign_indian_hi"])}</td></tr>

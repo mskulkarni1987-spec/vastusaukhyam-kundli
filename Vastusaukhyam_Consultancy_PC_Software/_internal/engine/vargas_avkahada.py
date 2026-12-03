@@ -112,12 +112,79 @@ FAVOURABLE_BY_RASHI = [
 ]
 
 
+NAKSHATRA_PADA_LETTERS_MR = [
+    ["चु", "चे", "चो", "ला"],     # 0 Ashwini
+    ["ली", "लू", "ले", "लो"],     # 1 Bharani
+    ["अ", "ई", "ऊ", "ए"],        # 2 Krittika
+    ["ओ", "वा", "वी", "वू"],      # 3 Rohini
+    ["वे", "वो", "का", "की"],     # 4 Mrigashira
+    ["कु", "घ", "ङ", "छ"],        # 5 Ardra
+    ["के", "को", "हा", "ही"],     # 6 Punarvasu
+    ["हु", "हे", "हो", "डा"],     # 7 Pushya
+    ["डी", "डू", "डे", "डो"],     # 8 Ashlesha
+    ["मा", "मी", "मू", "मे"],     # 9 Magha
+    ["मो", "टा", "टी", "टू"],     # 10 Purva Phalguni
+    ["टे", "टो", "पा", "पी"],     # 11 Uttara Phalguni
+    ["पू", "ष", "ण", "ठ"],        # 12 Hasta
+    ["पे", "पो", "रा", "री"],     # 13 Chitra
+    ["रू", "रे", "रो", "ता"],     # 14 Swati
+    ["ती", "तू", "ते", "तो"],     # 15 Vishakha
+    ["ना", "नी", "नू", "ने"],     # 16 Anuradha
+    ["नो", "या", "यी", "यू"],     # 17 Jyeshtha
+    ["ये", "यो", "भा", "भी"],     # 18 Mula
+    ["भू", "धा", "फा", "ढा"],     # 19 Purva Ashadha
+    ["भे", "भो", "जा", "जी"],     # 20 Uttara Ashadha
+    ["खी", "खू", "खे", "खो"],     # 21 Shravana
+    ["गा", "गी", "गू", "गे"],     # 22 Dhanishta
+    ["गो", "सा", "सी", "सू"],     # 23 Shatabhisha
+    ["से", "सो", "दा", "दी"],     # 24 Purva Bhadrapada
+    ["दू", "थ", "झ", "ञ"],        # 25 Uttara Bhadrapada
+    ["दे", "दो", "चा", "ची"],     # 26 Revati
+]
+
+NAKSHATRA_PADA_LETTERS_EN = [
+    ["Chu", "Che", "Cho", "La"],    # 0 Ashwini
+    ["Li", "Lu", "Le", "Lo"],       # 1 Bharani
+    ["A", "I", "U", "E"],           # 2 Krittika
+    ["O", "Va", "Vi", "Vu"],        # 3 Rohini
+    ["Ve", "Vo", "Ka", "Ki"],       # 4 Mrigashira
+    ["Ku", "Gha", "Nga", "Chha"],   # 5 Ardra
+    ["Ke", "Ko", "Ha", "Hi"],       # 6 Punarvasu
+    ["Hu", "He", "Ho", "Da"],       # 7 Pushya
+    ["Di", "Du", "De", "Do"],       # 8 Ashlesha
+    ["Ma", "Mi", "Mu", "Me"],       # 9 Magha
+    ["Mo", "Ta", "Ti", "Tu"],       # 10 Purva Phalguni
+    ["Te", "To", "Pa", "Pi"],       # 11 Uttara Phalguni
+    ["Pu", "Sha", "Na", "Tha"],     # 12 Hasta
+    ["Pe", "Po", "Ra", "Ri"],       # 13 Chitra
+    ["Ru", "Re", "Ro", "Ta"],       # 14 Swati
+    ["Ti", "Tu", "Te", "To"],       # 15 Vishakha
+    ["Na", "Ni", "Nu", "Ne"],       # 16 Anuradha
+    ["No", "Ya", "Yi", "Yu"],       # 17 Jyeshtha
+    ["Ye", "Yo", "Bha", "Bhi"],     # 18 Mula
+    ["Bhu", "Dha", "Pha", "Dha"],   # 19 Purva Ashadha
+    ["Bhe", "Bho", "Ja", "Ji"],     # 20 Uttara Ashadha
+    ["Khi", "Khu", "Khe", "Kho"],   # 21 Shravana
+    ["Ga", "Gi", "Gu", "Ge"],       # 22 Dhanishta
+    ["Go", "Sa", "Si", "Su"],       # 23 Shatabhisha
+    ["Se", "So", "Da", "Di"],       # 24 Purva Bhadrapada
+    ["Du", "Tha", "Jha", "Nya"],    # 25 Uttara Bhadrapada
+    ["De", "Do", "Cha", "Chi"],     # 26 Revati
+]
+
+
 def compute_avkahada_and_points(core_data: dict, dasha_balance_str: str):
     """Compute Avkahada Chakra, Favourable Points, and Ghatak (Malefics) tables."""
     meta = core_data["meta"]
     moon_p = core_data["planet_by_id"]["Moon"]
     nak_idx = moon_p["nakshatra_idx"]
     rasi_idx = moon_p["sign_idx"]
+    pada = int(moon_p.get("pada") or 1)
+    pada_idx = max(0, min(3, pada - 1))
+    nak_letters_mr = NAKSHATRA_PADA_LETTERS_MR[nak_idx % 27]
+    nak_letters_en = NAKSHATRA_PADA_LETTERS_EN[nak_idx % 27]
+    namakshar_hi = nak_letters_mr[pada_idx]
+    namakshar_en = nak_letters_en[pada_idx]
 
     # Paya (Nakshatra Based): Gold, Silver, Copper, Iron
     # Classical Nakshatra Paya mapping (Magha [idx 9] -> Silver)
@@ -147,6 +214,10 @@ def compute_avkahada_and_points(core_data: dict, dasha_balance_str: str):
         "nadi_en": NAKSHATRA_NADI[nak_idx],
         "nadi_hi": NAKSHATRA_NADI_HI[nak_idx],
         "dasa_balance": dasha_balance_str,
+        "namakshar_hi": namakshar_hi,
+        "namakshar_en": namakshar_en,
+        "nakshatra_all_letters_hi": ", ".join(nak_letters_mr),
+        "nakshatra_all_letters_en": ", ".join(nak_letters_en),
     }
 
     favourable = FAVOURABLE_BY_RASHI[rasi_idx]

@@ -86,6 +86,8 @@ def generate_complete_kundli(
     tz: float | None = None,
     varsha_year: int | None = None,
     enforce_validation_lock: bool = False,
+    father_name: str = "",
+    mother_name: str = "",
 ):
     """
     Generate the complete Vastusaukhyam Consultancy Kundli dataset for any person.
@@ -291,6 +293,9 @@ def generate_complete_kundli(
         "house_lords": {i: whole_sign_houses[i]["lord"] for i in range(1, 13)},
     }
     modular_life_predictions = generate_life_predictions(chart_payload_for_pred)
+
+    core["meta"]["father_name"] = (father_name or "").strip()
+    core["meta"]["mother_name"] = (mother_name or "").strip()
 
     payload = {
         "brand": {

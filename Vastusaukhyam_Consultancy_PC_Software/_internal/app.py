@@ -73,6 +73,8 @@ if os.path.exists(_bundled_reports_dir):
 class KundliRequest(BaseModel):
     id: int | None = None
     name: str = ""
+    father_name: str = ""
+    mother_name: str = ""
     sex: str = "Male"
     year: int | None = None        # No dummy default. Must be supplied by client form.
     month: int | None = None       # No dummy default. Must be supplied by client form.
@@ -258,6 +260,8 @@ def api_kundli_details(req: KundliRequest):
             place=req.place, lat=req.lat, lon=req.lon, tz=req.tz,
             varsha_year=varsha_year,
             enforce_validation_lock=False,
+            father_name=req.father_name,
+            mother_name=req.mother_name,
         )
         d1 = data["shodashvarga"]["charts"]["D1"]
         d9 = data["shodashvarga"]["charts"]["D9"]
@@ -748,6 +752,8 @@ def api_generate_html(req: KundliRequest):
         place=req.place, lat=req.lat, lon=req.lon, tz=req.tz,
         varsha_year=req.varsha_year,
         enforce_validation_lock=False,
+        father_name=req.father_name,
+        mother_name=req.mother_name,
     )
     brand_cfg = get_branding()
     if brand_cfg:
@@ -915,6 +921,8 @@ def _build_kundli_html_for_request(req: KundliRequest) -> str:
         place=req.place, lat=req.lat, lon=req.lon, tz=req.tz,
         varsha_year=req.varsha_year,
         enforce_validation_lock=False,
+        father_name=req.father_name,
+        mother_name=req.mother_name,
     )
     brand_cfg = get_branding()
     if brand_cfg:
@@ -1010,6 +1018,8 @@ def api_export_pdf(req: KundliRequest):
         place=req.place, lat=req.lat, lon=req.lon, tz=req.tz,
         varsha_year=req.varsha_year,
         enforce_validation_lock=False,
+        father_name=req.father_name,
+        mother_name=req.mother_name,
     )
     brand_cfg = get_branding()
     if brand_cfg:
@@ -2899,6 +2909,14 @@ def index_ui():
                 <label>वर्षफळ वर्ष (Varshaphal Year)</label>
                 <input type="number" id="varsha_year" value="2026"/>
               </div>
+              <div class="form-group" style="grid-column: span 2;">
+                <label>वडिलांचे नाव (Father's Name)</label>
+                <input type="text" id="father_name" value="" placeholder="उदा. श्री. प्रकाश जोशी"/>
+              </div>
+              <div class="form-group" style="grid-column: span 2;">
+                <label>आईचे नाव (Mother's Name)</label>
+                <input type="text" id="mother_name" value="" placeholder="उदा. सौ. सुनीता जोशी"/>
+              </div>
             </div>
 
             <!-- Date & Time Grid (Clean & Blank by Default with AM/PM Selection) -->
@@ -4057,19 +4075,44 @@ def index_ui():
         </div>
       </div>
 
-      <!-- Action Buttons: User's choices: [ Save As PDF ], [ Print to Printer ] and [ Cancel ] -->
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <button type="button" id="previewPrintBtn" onclick="handlePrintAndSavePdf()" style="background:linear-gradient(135deg, #059669 0%, #047857 100%); color:#FFFFFF; border:2px solid #34D399; font-weight:900; font-size:14px; padding:11px 26px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 18px rgba(5,150,105,0.45);" title="स्थान विचारून PDF सेव्ह करा (Save As PDF)">
+      <!-- Action Buttons: Select Pages, Save As PDF, Print, Cancel -->
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button type="button" onclick="toggleModalPageSelector()" style="background:linear-gradient(135deg, #D97706 0%, #B45309 100%); color:#FFFFFF; border:1.5px solid #FDE68A; font-weight:800; font-size:13px; padding:11px 18px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(217,119,6,0.35);" title="सेव्ह करण्याआधी कोणती पृष्ठे हवी आहेत ते निवडा">
+          <span style="font-size:16px;">📑</span> <span>पृष्ठे निवडा (Select Pages)</span>
+        </button>
+
+        <button type="button" id="previewPrintBtn" onclick="handlePrintAndSavePdf()" style="background:linear-gradient(135deg, #059669 0%, #047857 100%); color:#FFFFFF; border:2px solid #34D399; font-weight:900; font-size:14px; padding:11px 22px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 18px rgba(5,150,105,0.45);" title="स्थान विचारून PDF सेव्ह करा (Save As PDF)">
           <span style="font-size:18px;">💾</span> <span>PDF सेव्ह करा (Save As PDF)</span>
         </button>
 
-        <button type="button" onclick="directSystemPrint()" style="background:linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color:#FFFFFF; border:1px solid #60a5fa; font-weight:800; font-size:13.5px; padding:11px 20px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; box-shadow:0 4px 14px rgba(37,99,235,0.35);" title="थेट प्रिंटरवर प्रिंट द्या">
+        <button type="button" onclick="directSystemPrint()" style="background:linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color:#FFFFFF; border:1px solid #60a5fa; font-weight:800; font-size:13.5px; padding:11px 18px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; box-shadow:0 4px 14px rgba(37,99,235,0.35);" title="थेट प्रिंटरवर प्रिंट द्या">
           <span style="font-size:16px;">🖨️</span> <span>प्रिंट करा (Print)</span>
         </button>
 
-        <button type="button" onclick="closePrintPreviewModal()" style="background:#dc2626; color:#ffffff; border:1px solid #ef4444; font-weight:800; font-size:14px; padding:11px 22px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 14px rgba(220,38,38,0.35);" title="रद्द करा आणि मागे जा">
-          <span style="font-size:16px;">✕</span> <span>Cancel (रद्द करा)</span>
+        <button type="button" onclick="closePrintPreviewModal()" style="background:#dc2626; color:#ffffff; border:1px solid #ef4444; font-weight:800; font-size:14px; padding:11px 18px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 14px rgba(220,38,38,0.35);" title="रद्द करा आणि मागे जा">
+          <span style="font-size:16px;">✕</span> <span>Cancel</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Page Selector Drawer inside Print Preview Modal -->
+    <div id="modalPageSelectorDrawer" style="display:none; width:100%; max-width:1240px; background:#FFFDF9; border:2px solid #D4AF37; border-radius:12px; padding:12px 16px; margin-bottom:10px; color:#1F1B16; max-height:42vh; overflow-y:auto; box-sizing:border-box; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; border-bottom:1px solid #EADBC8; padding-bottom:8px;">
+        <div style="font-weight:900; font-size:14px; color:#7C2D12;">📑 तुम्हाला PDF मध्ये कोणती पृष्ठे हवी आहेत ते निवडा:</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" onclick="modalApplyPreset('all')" style="background:#7C2D12; color:#FEF3C7; border:none; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">✓ सर्व ७८ पृष्ठे</button>
+          <button type="button" onclick="modalApplyPreset('laghu')" style="background:#FEF3C7; color:#78350F; border:1px solid #D97706; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">📜 ४-पृष्ठे लघु</button>
+          <button type="button" onclick="modalApplyPreset('sec_2')" style="background:#FEF3C7; color:#78350F; border:1px solid #D97706; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">✨ लग्न व नक्षत्र</button>
+          <button type="button" onclick="modalApplyPreset('sec_3')" style="background:#FEF3C7; color:#78350F; border:1px solid #D97706; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">🪐 साडेसाती व दोष</button>
+          <button type="button" onclick="modalApplyPreset('sec_4')" style="background:#FEF3C7; color:#78350F; border:1px solid #D97706; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">🔮 दशा व गोचर</button>
+          <button type="button" onclick="modalApplyPreset('sec_5')" style="background:#FEF3C7; color:#78350F; border:1px solid #D97706; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">📕 लाल किताब</button>
+          <button type="button" onclick="modalApplyPreset('sec_8')" style="background:#FEF3C7; color:#78350F; border:1px solid #D97706; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">🔬 के.पी. उपाय</button>
+          <button type="button" onclick="modalApplyPreset('none')" style="background:#FEE2E2; color:#991B1B; border:1px solid #FCA5A5; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">✕ सर्व अनचेक करा</button>
+        </div>
+      </div>
+      <div id="modalPageSelectorGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:8px;"></div>
+      <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #EADBC8; padding-top:8px;">
+        <button type="button" onclick="applyModalPagesAndRefreshPreview()" style="background:linear-gradient(135deg, #D97706 0%, #B45309 100%); color:#FFFFFF; border:none; padding:8px 20px; border-radius:8px; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 2px 10px rgba(217,119,6,0.35);">🔄 निवडलेल्या पानांचे प्रिव्ह्यू पहा (Update Preview)</button>
       </div>
     </div>
 
@@ -4509,6 +4552,8 @@ def index_ui():
       if (!c) return;
       document.getElementById('clientId').value = c.id;
       document.getElementById('name').value = c.name;
+      if (document.getElementById('father_name')) document.getElementById('father_name').value = c.father_name || '';
+      if (document.getElementById('mother_name')) document.getElementById('mother_name').value = c.mother_name || '';
       document.getElementById('sex').value = c.sex || 'Male';
       document.getElementById('year').value = c.year;
       document.getElementById('month').value = c.month;
@@ -4547,6 +4592,8 @@ def index_ui():
     function resetKundliForm() {
       document.getElementById('clientId').value = '';
       document.getElementById('name').value = '';
+      if (document.getElementById('father_name')) document.getElementById('father_name').value = '';
+      if (document.getElementById('mother_name')) document.getElementById('mother_name').value = '';
       document.getElementById('day').value = '';
       document.getElementById('month').value = '';
       document.getElementById('year').value = '';
@@ -4680,6 +4727,8 @@ def index_ui():
       return {
         id: idVal ? parseInt(idVal) : null,
         name: getVal('name', '').trim(),
+        father_name: getVal('father_name', '').trim(),
+        mother_name: getVal('mother_name', '').trim(),
         sex: getVal('sex', 'Male'),
         year: parseInt(getVal('year', '')) || null,
         month: parseInt(getVal('month', '')) || null,
@@ -4756,7 +4805,8 @@ def index_ui():
         // Stats Strip
         document.getElementById('statLagna').innerText = data.meta.lagna_en + ' (' + data.meta.lagna_hi + ')';
         document.getElementById('statRasi').innerText = data.meta.rasi_en + ' (' + data.meta.rasi_hi + ')';
-        document.getElementById('statNakshatra').innerText = data.meta.nakshatra_en;
+        const aksharTxt = (data.avkahada && data.avkahada.namakshar_hi) ? ` • आद्याक्षर: ${data.avkahada.namakshar_hi} (${data.avkahada.namakshar_en})` : '';
+        document.getElementById('statNakshatra').innerText = data.meta.nakshatra_en + aksharTxt;
         document.getElementById('statManglik').innerText = data.manglik.status_en;
         document.getElementById('statDasha').innerText = data.vimshottari.balance_str;
 
@@ -6777,6 +6827,76 @@ def index_ui():
       }
     }
 
+    function toggleModalPageSelector() {
+      const drawer = document.getElementById('modalPageSelectorDrawer');
+      if (!drawer) return;
+      if (drawer.style.display === 'none' || !drawer.style.display) {
+        renderModalPageSelectorGrid();
+        drawer.style.display = 'block';
+      } else {
+        drawer.style.display = 'none';
+      }
+    }
+
+    function renderModalPageSelectorGrid() {
+      const grid = document.getElementById('modalPageSelectorGrid');
+      if (!grid || typeof REPORT_SECTIONS_DATA === 'undefined') return;
+      grid.innerHTML = REPORT_SECTIONS_DATA.map(sec => {
+        const topicsHtml = sec.topics.map(t => {
+          const origCb = document.querySelector(`.topic-page-cb[data-section="${sec.id}"][data-pages="${t.pages.join(',')}"]`);
+          const isChecked = origCb ? origCb.checked : true;
+          return `
+            <label style="display:flex; align-items:flex-start; gap:6px; font-size:11.5px; color:#374151; cursor:pointer; padding:2px 0;">
+              <input type="checkbox" class="modal-topic-cb" data-section="${sec.id}" data-pages="${t.pages.join(',')}" ${isChecked ? 'checked' : ''} onchange="onModalTopicToggle(this)" style="margin-top:2px; accent-color:#7C2D12;"/>
+              <span>${t.label} <span style="color:#9A3412; font-size:10.5px;">(पृ. ${t.pages.join(',')})</span></span>
+            </label>
+          `;
+        }).join('');
+        return `
+          <div style="background:#FFFFFF; border:1px solid #EADBC8; border-radius:8px; padding:8px 10px;">
+            <div style="font-weight:800; font-size:12px; color:#7C2D12; margin-bottom:4px; border-bottom:1px dashed #F3E8DC; padding-bottom:3px;">${sec.title}</div>
+            ${topicsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onModalTopicToggle(cb) {
+      const secId = cb.getAttribute('data-section');
+      const pages = cb.getAttribute('data-pages');
+      const origCb = document.querySelector(`.topic-page-cb[data-section="${secId}"][data-pages="${pages}"]`);
+      if (origCb) {
+        origCb.checked = cb.checked;
+        if (typeof onPageSelectionChanged === 'function') onPageSelectionChanged(false);
+      }
+      updateModalPageCountBadge();
+    }
+
+    function modalApplyPreset(presetKey) {
+      if (presetKey === 'none') {
+        if (typeof deselectAllReportPages === 'function') deselectAllReportPages();
+      } else if (typeof applyPagePreset === 'function') {
+        applyPagePreset(presetKey);
+      }
+      renderModalPageSelectorGrid();
+      updateModalPageCountBadge();
+    }
+
+    function updateModalPageCountBadge() {
+      const countDesc = document.getElementById('previewPageCountDesc');
+      const selPages = (typeof getSelectedReportPages === 'function') ? getSelectedReportPages() : null;
+      const count = (selPages && selPages.length > 0) ? selPages.length : 78;
+      if (countDesc) {
+        countDesc.innerText = `निवडलेली पृष्ठे: एकूण ${count} पृष्ठे ${selPages ? `(${selPages.slice(0, 8).join(', ')}${selPages.length > 8 ? '...' : ''})` : '(सर्व १ ते ७८)'}`;
+      }
+    }
+
+    async function applyModalPagesAndRefreshPreview() {
+      const drawer = document.getElementById('modalPageSelectorDrawer');
+      if (drawer) drawer.style.display = 'none';
+      await showPrintPreviewModal(false);
+    }
+
     function closePrintPreviewModal() {
       const modal = document.getElementById('printPreviewModal');
       if (modal) modal.style.display = 'none';
@@ -7353,6 +7473,11 @@ def index_ui():
       const avGrid = document.getElementById('avkahadaGrid');
       if (avGrid) {
         avGrid.innerHTML = `
+          <div style="grid-column: span 2; background:#FEF3C7; border:1.5px solid #D97706; border-radius:8px; padding:7px 10px; margin-bottom:4px;">
+            <strong>🌟 राशी व नक्षत्रानुसार नावाचे आद्याक्षर (Name Starting Letter):</strong>
+            <span style="color:#7F1D1D; font-weight:900; font-size:15px; margin-left:6px;">${av.namakshar_hi || '-'} (${av.namakshar_en || '-'})</span>
+            <div style="font-size:11px; color:#574032; margin-top:2px;">नक्षत्राची सर्व ४ चरण अक्षरे: <strong>${av.nakshatra_all_letters_hi || '-'}</strong> (${av.nakshatra_all_letters_en || '-'})</div>
+          </div>
           <div><strong>पाया (पाया):</strong> <span style="color:#C2540A; font-weight:800;">${toMrWithHi(av.paya_hi || av.paya_en || '-')}</span></div>
           <div><strong>वर्ण (वर्ण):</strong> <span style="font-weight:700;">${toMrWithHi(av.varna_hi || av.varna_en || '-')}</span></div>
           <div><strong>योनी (योनि):</strong> <span style="font-weight:700;">${toMrWithHi(av.yoni_hi || av.yoni_en || '-')}</span></div>

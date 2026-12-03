@@ -101,6 +101,8 @@ def init_crm_db():
         CREATE TABLE IF NOT EXISTS clients (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
+            father_name TEXT DEFAULT '',
+            mother_name TEXT DEFAULT '',
             sex TEXT DEFAULT 'Male',
             year INTEGER NOT NULL,
             month INTEGER NOT NULL,
@@ -119,6 +121,11 @@ def init_crm_db():
             created_at TEXT NOT NULL
         )
     """)
+    for col, col_def in [("father_name", "TEXT DEFAULT ''"), ("mother_name", "TEXT DEFAULT ''")]:
+        try:
+            cur.execute(f"ALTER TABLE clients ADD COLUMN {col} {col_def};")
+        except Exception:
+            pass
     cur.execute("""
         CREATE TABLE IF NOT EXISTS demo_keys (
             key_code TEXT PRIMARY KEY,
@@ -344,11 +351,11 @@ def save_client(data: dict) -> int:
     if client_id:
         cur.execute("""
             UPDATE clients
-            SET name=?, sex=?, year=?, month=?, day=?, hour=?, minute=?, second=?,
+            SET name=?, father_name=?, mother_name=?, sex=?, year=?, month=?, day=?, hour=?, minute=?, second=?,
                 place=?, lat=?, lon=?, tz=?, phone=?, email=?, category=?, notes=?
             WHERE id=?
         """, (
-            data["name"], data.get("sex", "Male"),
+            data["name"], data.get("father_name", ""), data.get("mother_name", ""), data.get("sex", "Male"),
             int(data["year"]), int(data["month"]), int(data["day"]),
             int(data["hour"]), int(data["minute"]), int(data.get("second", 0)),
             data["place"], float(data["lat"]), float(data["lon"]), float(data.get("tz", 5.5)),
@@ -358,10 +365,10 @@ def save_client(data: dict) -> int:
         ))
     else:
         cur.execute("""
-            INSERT INTO clients (name, sex, year, month, day, hour, minute, second, place, lat, lon, tz, phone, email, category, notes, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO clients (name, father_name, mother_name, sex, year, month, day, hour, minute, second, place, lat, lon, tz, phone, email, category, notes, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
-            data["name"], data.get("sex", "Male"),
+            data["name"], data.get("father_name", ""), data.get("mother_name", ""), data.get("sex", "Male"),
             int(data["year"]), int(data["month"]), int(data["day"]),
             int(data["hour"]), int(data["minute"]), int(data.get("second", 0)),
             data["place"], float(data["lat"]), float(data["lon"]), float(data.get("tz", 5.5)),
